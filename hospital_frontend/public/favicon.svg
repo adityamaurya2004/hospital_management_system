@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Arogya Care HMS Logo">
+  <defs>
+    <linearGradient id="acBg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F766E" />
+      <stop offset="50%" stop-color="#0D9488" />
+      <stop offset="100%" stop-color="#0284C7" />
+    </linearGradient>
+    <linearGradient id="acSheen" x1="8" y1="2" x2="54" y2="38" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.30" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </linearGradient>
+    <mask id="acPulseCut">
+      <rect width="64" height="64" fill="#FFFFFF" />
+      <path
+        d="M 10 32.5 L 21.2 32.5 L 25.4 22.0 L 31.0 42.6 L 36.3 27.2 L 39.9 32.5 L 54 32.5"
+        fill="none"
+        stroke="#000000"
+        stroke-width="3.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </mask>
+  </defs>
+
+  <!-- Brand Gradient Squircle -->
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#acBg)" />
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#acSheen)" />
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="15.25" fill="none" stroke="#FFFFFF" stroke-opacity="0.26" stroke-width="1.5" />
+
+  <!-- Centered Care Heart with Integrated ECG Pulse Cutout -->
+  <path
+    d="M 32 50.2 C 32 50.2 12.2 38.2 12.2 25.2 C 12.2 19.0 17.2 14.2 23.4 14.2 C 27.4 14.2 30.5 16.2 32 19.0 C 33.5 16.2 36.6 14.2 40.6 14.2 C 46.8 14.2 51.8 19.0 51.8 25.2 C 51.8 38.2 32 50.2 32 50.2 Z"
+    fill="#FFFFFF"
+    mask="url(#acPulseCut)"
+  />
+</svg>
