@@ -10,6 +10,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { HospitalContactActions } from '../../components/HospitalContactBanner';
+import { getLocalTodayIso } from '../../utils/formatters';
 
 function AppointmentFinder({
   departments,
@@ -100,7 +101,7 @@ function AppointmentFinder({
             type="date"
             className="input"
             value={selectedDate}
-            min={new Date().toISOString().slice(0, 10)}
+            min={getLocalTodayIso()}
             onChange={(event) => onDateChange(event.target.value)}
           />
         </div>

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { hospitalApi } from '../services/hmsApi';
+import { getLocalTodayIso } from '../utils/formatters';
 import { AboutHospitalSection } from './landing/AboutHospitalSection';
 import { AppointmentAndContactSection } from './landing/AppointmentAndContactSection';
 import { HospitalHero } from './landing/HospitalHero';
@@ -18,7 +19,7 @@ export function PublicLandingPage({ onOpenWhatsApp }) {
   const [doctors, setDoctors] = useState([]);
   const [selectedDept, setSelectedDept] = useState('');
   const [selectedDoctor, setSelectedDoctor] = useState('');
-  const [selectedDate, setSelectedDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [selectedDate, setSelectedDate] = useState(() => getLocalTodayIso());
   const [slots, setSlots] = useState([]);
   const [directoryLoading, setDirectoryLoading] = useState(true);
   const [directoryError, setDirectoryError] = useState('');
