@@ -363,6 +363,27 @@ After running `python manage.py seed_hospital_data`, separate login portals (`/l
 5. Serve the React `dist/` bundle via Nginx/Caddy over HTTPS and proxy `/api/` and `/admin/` to Gunicorn/Waitress running Django (`config.wsgi:application`).
 6. Ensure `hospital_backend/private_media/` and `hospital_backend/db.sqlite3` are on persistent backed-up storage and never exposed directly by the web server.
 
+### Deploying the backend on Render
+
+Create a **Web Service** for this repository and set **Root Directory** to `hospital_backend`.
+
+- **Build Command:** `pip install -r requirements.txt && python manage.py collectstatic --no-input`
+- **Start Command:** `python manage.py migrate && gunicorn config.wsgi:application`
+
+Set these environment variables in Render (do not upload or commit `.env`):
+
+- `DEBUG=False`
+- `SECRET_KEY`: a newly generated, strong random value (at least 50 characters)
+- `PAYMENT_GATEWAY_SECRET`: a strong random value
+- `ALLOWED_HOSTS`: your Render backend hostname, e.g. `your-service.onrender.com`
+- `SECURE_SSL_REDIRECT=True`
+- `SESSION_COOKIE_SECURE=True`
+- `CSRF_COOKIE_SECURE=True`
+- `CORS_ALLOWED_ORIGINS` and `CSRF_TRUSTED_ORIGINS`: your deployed frontend origin(s), including `https://`
+- `FRONTEND_URL`: your deployed frontend URL
+
+Render's default filesystem is ephemeral. If the service uses SQLite or stores uploaded/private files, attach a persistent disk (for example mounted at `/var/data`) and set `DATABASE_PATH=/var/data/db.sqlite3`, `MEDIA_ROOT=/var/data/media`, and `PRIVATE_MEDIA_ROOT=/var/data/private_media`. SQLite is suitable only for a single service instance; use a managed database for multi-instance production.
+
 ---
 
 ## 24. Backup and Recovery Instructions
