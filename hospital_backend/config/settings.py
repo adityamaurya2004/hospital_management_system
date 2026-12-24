@@ -43,22 +43,45 @@ if not DEBUG and (SECRET_KEY.startswith('dev-only-insecure') or len(SECRET_KEY) 
 
 ALLOWED_HOSTS = _env_list(
     'ALLOWED_HOSTS',
-    _env_list('DJANGO_ALLOWED_HOSTS', ['localhost', '127.0.0.1']),
+    _env_list('DJANGO_ALLOWED_HOSTS', ['localhost', '127.0.0.1', 'hospital-management-system-g95b.onrender.com']),
 )
 _RENDER_HOSTNAME = os.getenv('RENDER_EXTERNAL_HOSTNAME', '').strip()
-if _RENDER_HOSTNAME and _RENDER_HOSTNAME not in ALLOWED_HOSTS:
-    ALLOWED_HOSTS.append(_RENDER_HOSTNAME)
+for _host in (_RENDER_HOSTNAME, 'hospital-management-system-g95b.onrender.com' if not DEBUG else ''):
+    if _host and _host not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(_host)
+
+FRONTEND_URL = os.getenv('FRONTEND_URL', 'https://hospital-management-system-one-rose.vercel.app').rstrip('/')
+
 CORS_ALLOWED_ORIGINS = _env_origin_list(
     'CORS_ALLOWED_ORIGINS',
-    ['http://localhost:5173', 'http://127.0.0.1:5173'],
+    [
+        'http://localhost:5173',
+        'http://127.0.0.1:5173',
+        'https://hospital-management-system-one-rose.vercel.app',
+    ],
 )
 CSRF_TRUSTED_ORIGINS = _env_origin_list(
     'CSRF_TRUSTED_ORIGINS',
-    ['http://localhost:5173', 'http://127.0.0.1:5173'],
+    [
+        'http://localhost:5173',
+        'http://127.0.0.1:5173',
+        'https://hospital-management-system-one-rose.vercel.app',
+    ],
 )
-CORS_ALLOW_CREDENTIALS = True
+for _origin in (FRONTEND_URL, 'https://hospital-management-system-one-rose.vercel.app'):
+    if _origin and _origin not in CORS_ALLOWED_ORIGINS:
+        CORS_ALLOWED_ORIGINS.append(_origin)
+    if _origin and _origin not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(_origin)
 
-FRONTEND_URL = os.getenv('FRONTEND_URL', 'http://localhost:5173').rstrip('/')
+if DEBUG:
+    for _dev_origin in ('http://localhost:5173', 'http://127.0.0.1:5173'):
+        if _dev_origin not in CORS_ALLOWED_ORIGINS:
+            CORS_ALLOWED_ORIGINS.append(_dev_origin)
+        if _dev_origin not in CSRF_TRUSTED_ORIGINS:
+            CSRF_TRUSTED_ORIGINS.append(_dev_origin)
+
+CORS_ALLOW_CREDENTIALS = True
 
 INSTALLED_APPS = [
     'django.contrib.admin',
