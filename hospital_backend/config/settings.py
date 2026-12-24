@@ -45,6 +45,9 @@ ALLOWED_HOSTS = _env_list(
     'ALLOWED_HOSTS',
     _env_list('DJANGO_ALLOWED_HOSTS', ['localhost', '127.0.0.1']),
 )
+_RENDER_HOSTNAME = os.getenv('RENDER_EXTERNAL_HOSTNAME', '').strip()
+if _RENDER_HOSTNAME and _RENDER_HOSTNAME not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(_RENDER_HOSTNAME)
 CORS_ALLOWED_ORIGINS = _env_origin_list(
     'CORS_ALLOWED_ORIGINS',
     ['http://localhost:5173', 'http://127.0.0.1:5173'],

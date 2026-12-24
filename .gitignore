@@ -17,6 +17,7 @@ hospital_backend/staticfiles/
 node_modules/
 dist/
 build/
+.vercel
 .env.local
 .env.*.local
 npm-debug.log* 
