@@ -26,8 +26,8 @@ services:
       - key: CSRF_COOKIE_SAMESITE
         value: "None"
       - key: CORS_ALLOWED_ORIGINS
-        value: https://hospital-management-system-one-rose.vercel.app
+        value: https://hospital-management-system-silk-one.vercel.app,https://hospital-management-system-one-rose.vercel.app
       - key: CSRF_TRUSTED_ORIGINS
-        value: https://hospital-management-system-one-rose.vercel.app
+        value: https://hospital-management-system-silk-one.vercel.app,https://hospital-management-system-one-rose.vercel.app
       - key: FRONTEND_URL
-        value: https://hospital-management-system-one-rose.vercel.app
+        value: https://hospital-management-system-silk-one.vercel.app

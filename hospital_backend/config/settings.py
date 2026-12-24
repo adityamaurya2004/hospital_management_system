@@ -50,13 +50,14 @@ for _host in (_RENDER_HOSTNAME, 'hospital-management-system-g95b.onrender.com' i
     if _host and _host not in ALLOWED_HOSTS:
         ALLOWED_HOSTS.append(_host)
 
-FRONTEND_URL = os.getenv('FRONTEND_URL', 'https://hospital-management-system-one-rose.vercel.app').rstrip('/')
+FRONTEND_URL = os.getenv('FRONTEND_URL', 'https://hospital-management-system-silk-one.vercel.app').rstrip('/')
 
 CORS_ALLOWED_ORIGINS = _env_origin_list(
     'CORS_ALLOWED_ORIGINS',
     [
         'http://localhost:5173',
         'http://127.0.0.1:5173',
+        'https://hospital-management-system-silk-one.vercel.app',
         'https://hospital-management-system-one-rose.vercel.app',
     ],
 )
@@ -65,10 +66,15 @@ CSRF_TRUSTED_ORIGINS = _env_origin_list(
     [
         'http://localhost:5173',
         'http://127.0.0.1:5173',
+        'https://hospital-management-system-silk-one.vercel.app',
         'https://hospital-management-system-one-rose.vercel.app',
     ],
 )
-for _origin in (FRONTEND_URL, 'https://hospital-management-system-one-rose.vercel.app'):
+for _origin in (
+    FRONTEND_URL,
+    'https://hospital-management-system-silk-one.vercel.app',
+    'https://hospital-management-system-one-rose.vercel.app',
+):
     if _origin and _origin not in CORS_ALLOWED_ORIGINS:
         CORS_ALLOWED_ORIGINS.append(_origin)
     if _origin and _origin not in CSRF_TRUSTED_ORIGINS:
