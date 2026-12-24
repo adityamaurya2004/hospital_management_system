@@ -4,6 +4,7 @@ import time
 from django.conf import settings
 from django.contrib.auth import get_user_model, login, logout, update_session_auth_hash
 from django.contrib.auth.tokens import default_token_generator
+from django.middleware.csrf import get_token
 from django.utils.decorators import method_decorator
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
@@ -108,7 +109,7 @@ class CsrfCookieView(APIView):
     permission_classes = [permissions.AllowAny]
 
     def get(self, request):
-        return Response({'detail': 'CSRF cookie initialized.'})
+        return Response({'detail': 'CSRF cookie initialized.', 'csrfToken': get_token(request)})
 
 
 class LoginView(APIView):

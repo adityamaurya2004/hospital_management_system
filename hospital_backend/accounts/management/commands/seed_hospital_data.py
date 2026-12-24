@@ -19,8 +19,19 @@ from wards.models import Bed, Room, RoomCategory, Ward
 class Command(BaseCommand):
     help = 'Seed multi-specialty departments, wards, beds, lab tests, medicines, and demo role accounts.'
 
+    def add_arguments(self, parser):
+        parser.add_argument(
+            '--if-empty',
+            action='store_true',
+            help='Only seed when no departments or doctor profiles exist yet.',
+        )
+
     @transaction.atomic
     def handle(self, *args, **options):
+        if options.get('if_empty') and (DoctorProfile.objects.exists() or Department.objects.exists()):
+            self.stdout.write('Hospital departments/doctors already exist; skipping seed.')
+            return
+
         hospital_settings = HospitalSettings.get_solo()
         if hospital_settings.whatsapp_number in ('', '[HOSPITAL_WHATSAPP_NUMBER]'):
             hospital_settings.whatsapp_number = '9999999999'

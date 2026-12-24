@@ -26,6 +26,13 @@ def _env_list(key: str, default: list[str]) -> list[str]:
     return [item.strip() for item in val.split(',') if item.strip()]
 
 
+def _env_origin_list(key: str, default: list[str]) -> list[str]:
+    val = os.getenv(key, '')
+    if not val.strip():
+        return default
+    return [item.strip().rstrip('/') for item in val.split(',') if item.strip().rstrip('/')]
+
+
 SECRET_KEY = os.getenv('SECRET_KEY') or os.getenv(
     'DJANGO_SECRET_KEY',
     'dev-only-insecure-hms-secret-key-change-before-production',
@@ -38,11 +45,11 @@ ALLOWED_HOSTS = _env_list(
     'ALLOWED_HOSTS',
     _env_list('DJANGO_ALLOWED_HOSTS', ['localhost', '127.0.0.1']),
 )
-CORS_ALLOWED_ORIGINS = _env_list(
+CORS_ALLOWED_ORIGINS = _env_origin_list(
     'CORS_ALLOWED_ORIGINS',
     ['http://localhost:5173', 'http://127.0.0.1:5173'],
 )
-CSRF_TRUSTED_ORIGINS = _env_list(
+CSRF_TRUSTED_ORIGINS = _env_origin_list(
     'CSRF_TRUSTED_ORIGINS',
     ['http://localhost:5173', 'http://127.0.0.1:5173'],
 )
@@ -190,12 +197,12 @@ REST_FRAMEWORK = {
 
 # Session & CSRF security
 SESSION_COOKIE_HTTPONLY = True
-SESSION_COOKIE_SAMESITE = 'Lax'
+SESSION_COOKIE_SAMESITE = os.getenv('SESSION_COOKIE_SAMESITE', 'Lax')
 SESSION_COOKIE_AGE = 28800  # 8 hours max lifetime
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True  # Automatically invalidate session cookie on browser close
 SESSION_IDLE_TIMEOUT_SECONDS = int(os.getenv('SESSION_IDLE_TIMEOUT_SECONDS', '900'))  # 15 min idle timeout
 SESSION_SAVE_EVERY_REQUEST = True
-CSRF_COOKIE_SAMESITE = 'Lax'
+CSRF_COOKIE_SAMESITE = os.getenv('CSRF_COOKIE_SAMESITE', 'Lax')
 CSRF_COOKIE_HTTPONLY = False  # Frontend reads csrftoken cookie to attach X-CSRFToken header
 X_FRAME_OPTIONS = 'DENY'
 SECURE_CONTENT_TYPE_NOSNIFF = True

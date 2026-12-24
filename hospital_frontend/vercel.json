@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/((?!api/|media/|image/|assets/|favicon|android-chrome|apple-touch|site\\.webmanifest).*)",
+      "destination": "/index.html"
+    }
+  ]
+}

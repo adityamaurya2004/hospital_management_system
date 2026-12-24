@@ -992,6 +992,32 @@ class AccountsModuleTests(APITestCase):
         revoked_res = sess_client.get(reverse('accounts-me'))
         self.assertIn(revoked_res.status_code, (status.HTTP_401_UNAUTHORIZED, status.HTTP_403_FORBIDDEN))
 
+    def test_csrf_token_payload_and_seed_if_empty_initializes_six_doctors(self):
+        from io import StringIO
+        from django.core.management import call_command
+        from departments.models import Department
+        from doctors.models import DoctorProfile
+
+        csrf_res = self.client.get(reverse('accounts-csrf'))
+        self.assertEqual(csrf_res.status_code, status.HTTP_200_OK)
+        self.assertTrue(csrf_res.data.get('csrfToken'))
+
+        self.assertEqual(DoctorProfile.objects.count(), 0)
+        first_out = StringIO()
+        call_command('seed_hospital_data', '--if-empty', stdout=first_out)
+        self.assertEqual(DoctorProfile.objects.count(), 6)
+        self.assertEqual(Department.objects.count(), 7)
+
+        docs_res = self.client.get('/api/doctors/')
+        self.assertEqual(docs_res.status_code, status.HTTP_200_OK)
+        self.assertEqual(docs_res.data['count'], 6)
+
+        second_out = StringIO()
+        call_command('seed_hospital_data', '--if-empty', stdout=second_out)
+        self.assertIn('skipping seed', second_out.getvalue().lower())
+        self.assertEqual(DoctorProfile.objects.count(), 6)
+
+
 
 
 

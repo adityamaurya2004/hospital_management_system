@@ -105,6 +105,7 @@ export function AuthProvider({ children }) {
       // ignore if session already expired
     } finally {
       clearClientSession();
+      ensureCsrfCookie().catch(() => {});
     }
   }, [clearClientSession]);
 
@@ -155,6 +156,7 @@ export function AuthProvider({ children }) {
   const login = async (identifier, password, loginPortal = 'ANY') => {
     await ensureCsrfCookie();
     const res = await authApi.login({ identifier, password, login_portal: loginPortal });
+    await ensureCsrfCookie().catch(() => {});
     sessionStorage.setItem(TAB_SESSION_KEY, '1');
     setSessionIndicatorCookie(true);
     setUser(res.data.user);
@@ -167,6 +169,7 @@ export function AuthProvider({ children }) {
   const loginWithOtp = async (identifier, code, loginPortal = 'ANY') => {
     await ensureCsrfCookie();
     const res = await authApi.verifyOtp({ identifier, code, purpose: 'LOGIN', login_portal: loginPortal });
+    await ensureCsrfCookie().catch(() => {});
     sessionStorage.setItem(TAB_SESSION_KEY, '1');
     setSessionIndicatorCookie(true);
     setUser(res.data.user);

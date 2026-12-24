@@ -1,4 +1,7 @@
 import axios from 'axios';
+import { normalizeApiBaseUrl } from '../utils/apiUrl';
+
+let cachedCsrfToken = '';
 
 function getCookie(name) {
   const cookies = document.cookie ? document.cookie.split(';') : [];
@@ -11,7 +14,7 @@ function getCookie(name) {
   return '';
 }
 
-const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/+$/, '');
+const apiBaseUrl = normalizeApiBaseUrl(import.meta.env?.VITE_API_BASE_URL);
 
 const apiClient = axios.create({
   baseURL: apiBaseUrl,
@@ -24,7 +27,7 @@ const apiClient = axios.create({
 apiClient.interceptors.request.use((config) => {
   const method = (config.method || 'get').toLowerCase();
   if (!['get', 'head', 'options'].includes(method)) {
-    const csrfToken = getCookie('csrftoken');
+    const csrfToken = getCookie('csrftoken') || cachedCsrfToken;
     if (csrfToken) {
       config.headers['X-CSRFToken'] = csrfToken;
     }
@@ -43,7 +46,11 @@ apiClient.interceptors.response.use(
 );
 
 export async function ensureCsrfCookie() {
-  await apiClient.get('/accounts/csrf/');
+  const res = await apiClient.get('/accounts/csrf/');
+  if (res?.data?.csrfToken) {
+    cachedCsrfToken = res.data.csrfToken;
+  }
+  return cachedCsrfToken;
 }
 
 export async function downloadPrivateFile(apiPath, filename) {

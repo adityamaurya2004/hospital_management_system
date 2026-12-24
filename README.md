@@ -368,7 +368,9 @@ After running `python manage.py seed_hospital_data`, separate login portals (`/l
 Create a **Web Service** for this repository and set **Root Directory** to `hospital_backend`.
 
 - **Build Command:** `pip install -r requirements.txt && python manage.py collectstatic --no-input`
-- **Start Command:** `python manage.py migrate && gunicorn config.wsgi:application`
+- **Start Command:** `python manage.py migrate && python manage.py seed_hospital_data --if-empty && gunicorn config.wsgi:application`
+
+> Adding `--if-empty` automatically seeds the initial 7 departments and 6 doctors on a fresh Render database while skipping once hospital data already exists.
 
 Set these environment variables in Render (do not upload or commit `.env`):
 
@@ -379,10 +381,24 @@ Set these environment variables in Render (do not upload or commit `.env`):
 - `SECURE_SSL_REDIRECT=True`
 - `SESSION_COOKIE_SECURE=True`
 - `CSRF_COOKIE_SECURE=True`
-- `CORS_ALLOWED_ORIGINS` and `CSRF_TRUSTED_ORIGINS`: your deployed frontend origin(s), including `https://`
-- `FRONTEND_URL`: your deployed frontend URL
+- `SESSION_COOKIE_SAMESITE=None` and `CSRF_COOKIE_SAMESITE=None` (required when frontend on Vercel calls Render across origins over HTTPS)
+- `CORS_ALLOWED_ORIGINS` and `CSRF_TRUSTED_ORIGINS`: your deployed frontend origin(s), e.g. `https://your-app.vercel.app`
+- `FRONTEND_URL`: your deployed frontend URL, e.g. `https://your-app.vercel.app`
 
 Render's default filesystem is ephemeral. If the service uses SQLite or stores uploaded/private files, attach a persistent disk (for example mounted at `/var/data`) and set `DATABASE_PATH=/var/data/db.sqlite3`, `MEDIA_ROOT=/var/data/media`, and `PRIVATE_MEDIA_ROOT=/var/data/private_media`. SQLite is suitable only for a single service instance; use a managed database for multi-instance production.
+
+### Deploying the frontend on Vercel
+
+Create a Vercel project for this repository with:
+
+- **Root Directory:** `hospital_frontend`
+- **Framework Preset:** `Vite` (Build Command: `npm run build`, Output Directory: `dist`)
+- **SPA Routing:** `hospital_frontend/vercel.json` is preconfigured so `/login`, `/employee-login`, `/admin-login`, `/register`, and `/portal` work on direct reload.
+
+Connect Vercel to the Render backend in **Settings → Environment Variables**:
+
+- Set `VITE_API_BASE_URL` = `https://your-service.onrender.com` (the client automatically normalizes `/api`), then redeploy Vercel.
+- Ensure Render's `CORS_ALLOWED_ORIGINS` and `CSRF_TRUSTED_ORIGINS` include your exact `https://your-app.vercel.app` origin.
 
 ---
 
