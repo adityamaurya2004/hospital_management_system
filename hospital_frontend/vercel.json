@@ -1,5 +1,14 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "https://hospital-management-system-g95b.onrender.com/api/$1"
+    },
+    {
+      "source": "/media/(.*)",
+      "destination": "https://hospital-management-system-g95b.onrender.com/media/$1"
+    },
     {
       "source": "/((?!api/|media/|image/|assets/|favicon|android-chrome|apple-touch|site\\.webmanifest).*)",
       "destination": "/index.html"

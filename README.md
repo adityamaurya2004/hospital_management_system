@@ -392,13 +392,11 @@ Render's default filesystem is ephemeral. If the service uses SQLite or stores u
 Create a Vercel project for this repository with:
 
 - **Root Directory:** `hospital_frontend`
+- **Production Branch:** `development` *(or merge `development` into `main` first)*
 - **Framework Preset:** `Vite` (Build Command: `npm run build`, Output Directory: `dist`)
-- **SPA Routing:** `hospital_frontend/vercel.json` is preconfigured so `/login`, `/employee-login`, `/admin-login`, `/register`, and `/portal` work on direct reload.
+- **API Proxy & SPA Routing:** `hospital_frontend/vercel.json` proxies `/api/*` and `/media/*` directly to `https://hospital-management-system-g95b.onrender.com` and serves `/index.html` for client routes (`/login`, `/employee-login`, `/admin-login`, `/register`, `/portal`).
 
-Connect Vercel to the Render backend in **Settings → Environment Variables**:
-
-- Set `VITE_API_BASE_URL` = `https://your-service.onrender.com` (the client automatically normalizes `/api`), then redeploy Vercel.
-- Ensure Render's `CORS_ALLOWED_ORIGINS` and `CSRF_TRUSTED_ORIGINS` include your exact `https://your-app.vercel.app` origin.
+Because `hospital_frontend/vercel.json` proxies `/api/*` on the same Vercel origin, **leave `VITE_API_BASE_URL` unset in Vercel** unless you intentionally want direct cross-origin requests (if you set `VITE_API_BASE_URL`, Render's `CORS_ALLOWED_ORIGINS` must also contain your exact `https://your-app.vercel.app` origin). Set `CSRF_TRUSTED_ORIGINS` and `FRONTEND_URL` on Render to your `https://your-app.vercel.app` origin for authenticated POST requests.
 
 ---
 
