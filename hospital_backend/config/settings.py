@@ -80,6 +80,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'corsheaders.middleware.CorsMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -114,7 +115,7 @@ ASGI_APPLICATION = 'config.asgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'NAME': os.getenv('DATABASE_PATH', str(BASE_DIR / 'db.sqlite3')),
         'OPTIONS': {
             'timeout': 20,
         },
@@ -143,17 +144,23 @@ USE_TZ = True
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
+# Render terminates HTTPS at its proxy; trust its forwarded scheme for secure
+# cookies, redirects, and CSRF checks.
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+
 # Public media only for non-sensitive assets (e.g. hospital logo).
 # Private medical files & payment receipts go to PRIVATE_MEDIA_ROOT and are NEVER served publicly.
 MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / 'media'
+MEDIA_ROOT = Path(os.getenv('MEDIA_ROOT', str(BASE_DIR / 'media')))
 # Isolate test-generated PDFs/uploads from real server private_media storage
 if len(sys.argv) >= 2 and sys.argv[1] == 'test':
     _TEST_PRIVATE_MEDIA_DIR = tempfile.TemporaryDirectory(prefix='hms_test_private_media_')
     atexit.register(_TEST_PRIVATE_MEDIA_DIR.cleanup)
     PRIVATE_MEDIA_ROOT = Path(_TEST_PRIVATE_MEDIA_DIR.name)
 else:
-    PRIVATE_MEDIA_ROOT = BASE_DIR / 'private_media'
+    PRIVATE_MEDIA_ROOT = Path(
+        os.getenv('PRIVATE_MEDIA_ROOT', str(BASE_DIR / 'private_media'))
+    )
 BACKUP_DIR = BASE_DIR / 'backups'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
